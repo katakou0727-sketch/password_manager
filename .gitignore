@@ -2,3 +2,4 @@ passwords.json
 passwords_*.json
 __pycache__/
 *.pyc
+.venv
