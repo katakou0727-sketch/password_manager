@@ -34,15 +34,29 @@ class PasswordService:
         return False
 
     def add_password(self, service, user_id, password):
+        #セッションキーがあるか確認(ログイン済みかどうか)
+        if not self.session_key:
+            print("エラー: 認証が必要です。")
+            return
+        #password暗号化
+        encrypted_password = encrypt_text(password, self.session_key)
+        #情報を辞書化
         entry = {
             "service": service,
             "user_id": user_id,
-            "password": password
+            "password": encrypted_password
         }
         self.repository.add(entry)
 
     def list_passwords(self):
-        return self.repository.get_password()
+        data = self.repository.get_password()
+        #パスワードを復号化
+        for item in data:
+            item['password'] = decrypt_text(item['password'], self.session_key)
+        return data
     
     def search_passwords(self, keyword):
-        return self.repository.repository.search(keyword)
+        results = self.repository.repository.search(keyword)
+        for item in results:
+            item['password'] = decrypt_text(item['password'], self.session_key)
+        return results
