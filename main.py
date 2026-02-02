@@ -45,16 +45,39 @@ def main():
                             print("登録しました。")
 
                         elif choice == "2":
-                            for item in service.list_passwords():
-                                print(f"{item['service']} | {item['user_id']} | {item['password']}")
+                            passwords = service.list_passwords()
+                            for i, item in enumerate(passwords):
+                                print(f"{i+1}. {item['service']} | {item['user_id']} | {item['password']}")
+                                    
+                            #コピーの選択
+                            while True:
+                                copy_choice = input("コピーしたい番号を入力（qで終了）: ")
+
+                                if copy_choice.isdigit():
+                                    idx = int(copy_choice) - 1
+                                    if 0 <= idx < len(passwords):
+                                        service.copy_to_clipboard(passwords[idx]['password'])
+                                elif copy_choice == "q":
+                                    break
+
 
                         elif choice == "3":
                             keyword = input("検索キーワード: ")
                             results = service.search_passwords(keyword)
-                            for item in results:
-                                print(f"{item['service']} | {item['user_id']} | {item['password']}")
+                            for i, item in enumerate(results):
+                                print(f"{i+1}. {item['service']} | {item['user_id']} | {item['password']}")
                             if not results:
                                 print("見つかりませんでした。")
+                             #コピーの選択
+                            while True:
+                                    copy_choice = input("コピーしたい番号を入力（qで終了）: ")
+
+                                    if copy_choice.isdigit():
+                                        idx = int(copy_choice) - 1
+                                        if 0 <= idx < len(results):
+                                            service.copy_to_clipboard(results[idx]['password'])
+                                    elif copy_choice == "q":
+                                        break
 
                         elif choice == "4":
                                 service.logout() 

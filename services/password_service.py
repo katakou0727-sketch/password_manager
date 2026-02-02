@@ -4,6 +4,11 @@ import base64
 import os
 from cryptography.fernet import InvalidToken
 
+#クリップボード操作用ライブラリ
+import threading
+import time
+import pyperclip
+
 class PasswordService:
     def __init__(self, repository):
         self.repository = repository
@@ -81,6 +86,21 @@ class PasswordService:
                 decrypted_results.append(decrypted_item)
         return decrypted_results
     
+    #クリップボード操作
+    def copy_to_clipboard(self, password, delay=30):
+        pyperclip.copy(password)
+        print(f" (パスワードをクリップボードにコピーしました。{delay}秒後にクリアされます)")
+
+        def clear_task():
+            time.sleep(delay)
+            # 現在のクリップボードの中身が、コピーしたパスワードと同じ場合のみクリアする
+            # (別のものをコピーしていた場合に勝手に消さないための配慮)
+            if pyperclip.paste() == password:
+                pyperclip.copy("")
+
+        # バックグラウンドでタイマーを開始
+        threading.Thread(target=clear_task, daemon=True).start()
+
     def logout(self):
         self.session_key = None
         print("ログアウトしました。")
